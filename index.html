@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ESP Control Panel</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    button { font-size: 20px; padding: 10px 20px; margin: 10px; cursor: pointer; }
+    .on { background: green; color: white; }
+    .off { background: red; color: white; }
+  </style>
+</head>
+<body>
+  <h1>ควบคุม Light1</h1>
+  <button class="on" onclick="sendCommand('light1','on')">ON</button>
+  <button class="off" onclick="sendCommand('light1','off')">OFF</button>
+
+  <script>
+    const URL = "https://dbfhwzriwwkojofydetd.supabase.co/rest/v1/device_commands";
+    const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRiZmh3enJpd3drb2pvZnlkZXRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg0MjMxNjksImV4cCI6MjA3Mzk5OTE2OX0.W5MilbmG63ZtEG9Mj867UJOHoDnN11LDQhbYjM9O4JQ";
+
+    async function sendCommand(device, action) {
+      const res = await fetch(URL, {
+        method: "POST",
+        headers: {
+          "apikey": KEY,
+          "Authorization": "Bearer " + KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify({ device, action })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        console.log("Command sent:", data);
+        alert("ส่งคำสั่ง " + action + " ไปที่ " + device + " แล้ว");
+      } else {
+        alert("Error: " + res.status);
+      }
+    }
+  </script>
+</body>
+</html>
